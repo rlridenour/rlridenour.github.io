@@ -1,0 +1,12 @@
+#+TITLE: Churchill on America
+#+date: <2026-11-04 Wed 10:47>
+#+filetags: 
+#+setupfile: ../org-templates/post.org
+
+[[https://winstonchurchill.hillsdale.edu/americans-will-always-right-thing/]["Americans Will Always Do the Right Thing..." - The Churchill Project - Hillsdale College]]
+
+Americans can always be trusted to do the right thing, once all other possibilities have been exhausted.
+
+#+begin_tagline
+Tagged: 
+#+end_tagline

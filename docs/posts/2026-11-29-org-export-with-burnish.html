@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<!-- Nov 29, 2026 16:53 -->
+<meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Org Export with Burnish</title>
+<meta name="author" content="Randy Ridenour" />
+<meta name="generator" content="Org Mode" />
+<link rel='icon' type='image/x-icon' href='/images/favicon.ico'/>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<link rel='stylesheet' href='/css/normalize.css' type='text/css'/>
+<link rel='stylesheet' href='/css/main.css' type='text/css'/>
+<script>
+// @license magnet:?xt=urn:btih:1f739d935676111cfff4b4693e3816e664797050&amp;dn=gpl-3.0.txt GPL-v3-or-Later
+     function CodeHighlightOn(elem, id)
+     {
+       var target = document.getElementById(id);
+       if(null != target) {
+         elem.classList.add("code-highlighted");
+         target.classList.add("code-highlighted");
+       }
+     }
+     function CodeHighlightOff(elem, id)
+     {
+       var target = document.getElementById(id);
+       if(null != target) {
+         elem.classList.remove("code-highlighted");
+         target.classList.remove("code-highlighted");
+       }
+     }
+// @license-end
+</script>
+</head>
+<body>
+<header id="top" class="status">
+<div class="banner">
+  <h2><a href="/">Randy Ridenour</a></h2>
+  <nav class="navbar">
+    <ul>
+      <li><a href="/">Home</a></li>
+      <li><a href="/posts/">Blog</a></li>
+      <li><a href="/about.html">About</a></li>
+      <li><a href="/tags/">Tags</a></li>
+      <li><a href="/posts/rss.xml">Feed</a></li>
+    </ul>
+  </nav>
+</div>
+</header>
+<main id="content" class="content">
+<h1 class="title">Org Export with Burnish
+<br />
+<span class="subtitle">Nov 29, 2026 15:19</span>
+</h1>
+<p>
+I&rsquo;ve long been a fan of Charles Choi&rsquo;s <a href="https://github.com/kickingvegas/casual-suite">Casual Suite</a>. He  recently announced a new package called <a href="https://github.com/kickingvegas/burnish/tree/main">Burnish</a> that I&rsquo;m finding to be quite useful as well. Burnish automates exporting an Org file and viewing the result. I&rsquo;ve been achieving this with some functions and shell scripts that I cobbled together, but Burnish is much more elegant.
+</p>
+
+<p>
+I have moved from years of using LaTeX to Typst and make my lecture slides with a Typst slide package called Mosaic. The Typst package for Emacs doesn&rsquo;t quite work the way I like, so I have custom exporters for both Typst and Mosaic. So, I needed to tweak a few things to make Burnish work for me, but that was incredibly easy to do.
+</p>
+
+<p>
+I started with installing Burnish and customizing <code>burnish-export-functions</code> to include my custom exporters:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-lisp"><code><span class="org-rainbow-delimiters-depth-1">(</span>use-package burnish
+  <span class="org-builtin">:custom</span>
+  <span class="org-rainbow-delimiters-depth-2">(</span>burnish-export-functions '<span class="org-rainbow-delimiters-depth-3">(</span><span class="org-rainbow-delimiters-depth-4">(</span>html . burnish-export-html<span class="org-rainbow-delimiters-depth-4">)</span>
+                                                    <span class="org-rainbow-delimiters-depth-4">(</span>md . burnish-export-md<span class="org-rainbow-delimiters-depth-4">)</span>
+                                                    <span class="org-rainbow-delimiters-depth-4">(</span>odt . burnish-export-odt<span class="org-rainbow-delimiters-depth-4">)</span>
+                                                    <span class="org-rainbow-delimiters-depth-4">(</span>info . burnish-export-info<span class="org-rainbow-delimiters-depth-4">)</span>
+                                                    <span class="org-rainbow-delimiters-depth-4">(</span>latex-pdf . burnish-export-latex-pdf<span class="org-rainbow-delimiters-depth-4">)</span>
+                                                    <span class="org-rainbow-delimiters-depth-4">(</span>typst-pdf . burnish-export-typst-pdf<span class="org-rainbow-delimiters-depth-4">)</span>
+                                                    <span class="org-rainbow-delimiters-depth-4">(</span>mosaic-pdf . burnish-export-mosaic-pdf <span class="org-rainbow-delimiters-depth-4">)</span><span class="org-rainbow-delimiters-depth-3">)</span><span class="org-rainbow-delimiters-depth-2">)</span><span class="org-rainbow-delimiters-depth-1">)</span>
+</code></pre>
+</div>
+
+<p>
+Creating my two Burnish export functions just required looking at <code>burnish.el</code> and modifying one of the included export functions.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-lisp"><code><span class="org-rainbow-delimiters-depth-1">(</span><span class="org-keyword">defun</span> <span class="org-function-name">burnish-export-typst-pdf</span> <span class="org-rainbow-delimiters-depth-2">()</span>
+  <span class="org-doc">"Export Org file to Typst PDF and view."</span>
+  <span class="org-rainbow-delimiters-depth-2">(</span><span class="org-keyword">let</span> <span class="org-rainbow-delimiters-depth-3">(</span><span class="org-rainbow-delimiters-depth-4">(</span>basename <span class="org-rainbow-delimiters-depth-5">(</span>file-name-sans-extension <span class="org-rainbow-delimiters-depth-6">(</span>buffer-file-name<span class="org-rainbow-delimiters-depth-6">)</span><span class="org-rainbow-delimiters-depth-5">)</span><span class="org-rainbow-delimiters-depth-4">)</span><span class="org-rainbow-delimiters-depth-3">)</span>
+          <span class="org-rainbow-delimiters-depth-3">(</span>org-rlr-typst-export-to-pdf<span class="org-rainbow-delimiters-depth-3">)</span>
+          <span class="org-rainbow-delimiters-depth-3">(</span>rlr/browse-url-macos-background <span class="org-rainbow-delimiters-depth-4">(</span>file-name-with-extension basename <span class="org-string">"pdf"</span><span class="org-rainbow-delimiters-depth-4">)</span><span class="org-rainbow-delimiters-depth-3">)</span><span class="org-rainbow-delimiters-depth-2">)</span><span class="org-rainbow-delimiters-depth-1">)</span>
+</code></pre>
+</div>
+
+<div class="org-src-container">
+<pre class="src src-lisp"><code><span class="org-rainbow-delimiters-depth-1">(</span><span class="org-keyword">defun</span> <span class="org-function-name">burnish-export-mosaic-pdf</span> <span class="org-rainbow-delimiters-depth-2">()</span>
+  <span class="org-doc">"Export Org file to Typst Mosaic PDF and view."</span>
+  <span class="org-rainbow-delimiters-depth-2">(</span><span class="org-keyword">let</span> <span class="org-rainbow-delimiters-depth-3">(</span><span class="org-rainbow-delimiters-depth-4">(</span>basename <span class="org-rainbow-delimiters-depth-5">(</span>file-name-sans-extension <span class="org-rainbow-delimiters-depth-6">(</span>buffer-file-name<span class="org-rainbow-delimiters-depth-6">)</span><span class="org-rainbow-delimiters-depth-5">)</span><span class="org-rainbow-delimiters-depth-4">)</span><span class="org-rainbow-delimiters-depth-3">)</span>
+          <span class="org-rainbow-delimiters-depth-3">(</span>org-rlr-mosaic-export-to-pdf<span class="org-rainbow-delimiters-depth-3">)</span>
+          <span class="org-rainbow-delimiters-depth-3">(</span>rlr/browse-url-macos-background <span class="org-rainbow-delimiters-depth-4">(</span>file-name-with-extension basename <span class="org-string">"pdf"</span><span class="org-rainbow-delimiters-depth-4">)</span><span class="org-rainbow-delimiters-depth-3">)</span><span class="org-rainbow-delimiters-depth-2">)</span><span class="org-rainbow-delimiters-depth-1">)</span>
+</code></pre>
+</div>
+
+<p>
+I want to keep the PDF viewer in the background and not have to switch back to Emacs. I do this with this small function:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-lisp"><code><span class="org-rainbow-delimiters-depth-1">(</span><span class="org-keyword">defun</span> <span class="org-function-name">rlr/browse-url-macos-background</span> <span class="org-rainbow-delimiters-depth-2">(</span>url <span class="org-type">&amp;optional</span> _new-window<span class="org-rainbow-delimiters-depth-2">)</span>
+  <span class="org-doc">"Open URL in the default macOS browser in the background."</span>
+  <span class="org-rainbow-delimiters-depth-2">(</span>interactive <span class="org-rainbow-delimiters-depth-3">(</span>browse-url-interactive-arg <span class="org-string">"URL: "</span><span class="org-rainbow-delimiters-depth-3">)</span><span class="org-rainbow-delimiters-depth-2">)</span>
+  <span class="org-rainbow-delimiters-depth-2">(</span>start-process <span class="org-rainbow-delimiters-depth-3">(</span>concat <span class="org-string">"open "</span> url<span class="org-rainbow-delimiters-depth-3">)</span> nil <span class="org-string">"open"</span> <span class="org-string">"-g"</span> url<span class="org-rainbow-delimiters-depth-2">)</span><span class="org-rainbow-delimiters-depth-1">)</span>
+</code></pre>
+</div>
+
+<p>
+I could make <code>browse-url</code> always open in the background by setting  <code>browse-url-browser-function</code> to my background open function, but I&rsquo;m not sure that I want that by default.
+</p>
+
+<p>
+Once installed, it works very simply. <code>M-x burnish-select-backend</code> allows you to choose your exporter from an interactive list. It then puts that as a local variable at the end of the file. After loading those variables with <code>M-x revert-buffer</code>, <code>M-x burnish</code> will export the file and open the result. <code>M-x burnish-mode</code> runs burnish on every save, effectively making Burnish function like a watch command.
+</p>
+
+<p>
+This process was easy enough to automate even further with one function:
+</p>
+
+<div class="org-src-container">
+<pre class="src src-lisp"><code><span class="org-rainbow-delimiters-depth-1">(</span><span class="org-keyword">defun</span> <span class="org-function-name">rlr/burnish-start</span> <span class="org-rainbow-delimiters-depth-2">()</span>
+  <span class="org-rainbow-delimiters-depth-2">(</span>interactive<span class="org-rainbow-delimiters-depth-2">)</span>
+  <span class="org-rainbow-delimiters-depth-2">(</span>call-interactively #'burnish-select-backend<span class="org-rainbow-delimiters-depth-2">)</span>
+  <span class="org-rainbow-delimiters-depth-2">(</span>revert-buffer t t<span class="org-rainbow-delimiters-depth-2">)</span>
+  <span class="org-rainbow-delimiters-depth-2">(</span>burnish-mode<span class="org-rainbow-delimiters-depth-2">)</span><span class="org-rainbow-delimiters-depth-1">)</span><span class="org-rainbow-delimiters-unmatched">)</span>
+</code></pre>
+</div>
+
+<p>
+I still have to start burnish-mode whenever I revisit a file. I guess I could go one step further and add a hook to start burnish mode for every org file. There doesn&rsquo;t seem to be any problems with burnish mode on files that don&rsquo;t contain the local variables.
+</p>
+
+<p>
+It&rsquo;s simple, functional, and elegant. I was happy to buy Charles a coffee, and even threw in another two that were long overdue for all the benefits I get from Casual. 
+</p>
+
+<div class="tagline" id="orgff42c2c">
+<p>
+Tagged:  <a href="../tags/emacs.html">Emacs</a> <a href="../tags/org.html">Org</a>
+</p>
+
+</div>
+</main>
+<footer id="postamble" class="status">
+<div class='footer'>
+  Copyright © 2026 <a href='mailto:rlridenour@fastmail.com'>Randy Ridenour.</a><br>
+  Last updated on Nov 29, 2026 16:53.<br>
+  Generated using <a href="https://www.gnu.org/software/emacs/">Emacs</a> 31.1 (<a href="https://orgmode.org">Org</a> mode 9.8.7).
+</div>
+</footer>
+</body>
+</html>
